@@ -1,30 +1,30 @@
-import Unionpedia from '../src/extractor.cheerio'
+import Unionpedia from '../src/extractor'
 import fs from 'fs'
 jest.setTimeout(10000)
 
-jest.mock('../src/extractor.cheerio', () => {
-  const originalModule = jest.requireActual('../src/extractor.cheerio');
+jest.mock('../src/extractor', () => {
+  const originalModule = jest.requireActual('../src/extractor');
   originalModule.default.prototype.fetchHtml =
     jest.fn((url: string) => {
       if (url.endsWith('this_concept_does_not_exist!!!!') || url.endsWith('asdasdasdasd')) {
         return ''
       }
       if (url.endsWith('Computer_Science')) {
-        return fs.readFileSync('./test/data/Computer Science.html')
+        return fs.readFileSync('./test/data/Computer Science.html', 'utf8')
       }
       if (url.endsWith('Informatik')) {
-        return fs.readFileSync('./test/data/Informatik.html')
+        return fs.readFileSync('./test/data/Informatik.html', 'utf8')
       }
       if (url.endsWith('i/Aiwa')) {
-        return fs.readFileSync('./test/data/Incoming-Aiwa.html')
+        return fs.readFileSync('./test/data/Incoming-Aiwa.html', 'utf8')
       } else if (url.endsWith('Aiwa')) {
-        return fs.readFileSync('./test/data/Aiwa.html')
+        return fs.readFileSync('./test/data/Aiwa.html', 'utf8')
       }
       if (url.endsWith('i/Ada_Lovelace')) {
-        return fs.readFileSync('./test/data/Incoming-Ada Lovelace.html')
+        return fs.readFileSync('./test/data/Incoming-Ada Lovelace.html', 'utf8')
       }
       if (url.endsWith('Ada_Lovelace')) {
-        return fs.readFileSync('./test/data/Ada Lovelace.html')
+        return fs.readFileSync('./test/data/Ada Lovelace.html', 'utf8')
       }
     })
 
@@ -99,63 +99,52 @@ describe('Extractor Tests', function () {
     })
   })
 
-  describe('Cache Tests', function () {
-    const NS_PER_MILLI_SEC = 1000000n
-    const concept = 'Ada Lovelace';
+  describe('Cache Tests', () => {
+    const concept = 'Ada Lovelace'
+    const fetchHtml = jest.mocked(Unionpedia.prototype['fetchHtml'])
 
-    it('should serve an object from the cache', async function () {
-      let start = process.hrtime.bigint()
-      await union.getConceptObject(concept)
-      let end = process.hrtime.bigint()
-      let elapsedTime = (end - start) / NS_PER_MILLI_SEC
-      expect(elapsedTime).toBeGreaterThan(30n)
-      console.log('first fetch', elapsedTime, 'ms')
+    beforeEach(() => { fetchHtml.mockClear() })
 
-      let start2 = process.hrtime.bigint()
-      await union.getConceptObject(concept)
-      let end2 = process.hrtime.bigint()
-      let elapsedTime2 = (end2 - start2) / NS_PER_MILLI_SEC
-      expect(elapsedTime2).toBeLessThan(10n)
-      console.log('second fetch', elapsedTime2, 'ms')
-    });
-    it('should use a cached document for fetching outgoing relations', async function () {
-      let start = process.hrtime.bigint()
-      const relations = await union.getOutgoingRelations(concept)
-      let end = process.hrtime.bigint()
-      let elapsedTime = (end - start) / NS_PER_MILLI_SEC
-      expect(relations.length).toBeGreaterThan(0)
-      expect(elapsedTime).toBeLessThan(50n)
-      console.log('fetch outgoing in', elapsedTime, 'ms')
-    });
-    it('should fetch a new document for fetching incoming relations the first time', async function () {
-      let start = process.hrtime.bigint()
-      const relations = await union.getIncomingRelations(concept)
-      let end = process.hrtime.bigint()
-      let elapsedTime = (end - start) / NS_PER_MILLI_SEC
-      expect(relations.length).toBeGreaterThan(0)
-      expect(elapsedTime).toBeGreaterThan(0)
-      console.log('fetch incoming in', elapsedTime, 'ms')
-    });
-    it('should use a cached document for fetching incoming relations the second time', async function () {
-      let start = process.hrtime.bigint()
-      const relations = await union.getIncomingRelations(concept)
-      let end = process.hrtime.bigint()
-      let elapsedTime = (end - start) / NS_PER_MILLI_SEC
-      expect(relations.length).toBeGreaterThan(0)
-      expect(elapsedTime).toBeLessThan(50n)
-      console.log('fetch incoming in', elapsedTime, 'ms')
-    });
-    it('should use cached docs for all further fetching', async function () {
-      let start = process.hrtime.bigint()
-      const outgoing = await union.getOutgoingRelations(concept)
-      const incoming = await union.getIncomingRelations(concept)
-      const object = await union.getConceptObject(concept)
-      let end = process.hrtime.bigint()
-      let elapsedTime = (end - start) / NS_PER_MILLI_SEC
-      expect(outgoing.length).toBeGreaterThan(0)
-      expect(incoming.length).toBeGreaterThan(0)
-      expect(Object.keys(object).length).toBeGreaterThan(0)
-      expect(elapsedTime).toBeLessThan(50n)
-    });
-  });
-});
+    it('reuses the concept after the HTML cache evicts its document', async () => {
+      const extractor = new Unionpedia(undefined, undefined, undefined, undefined, undefined, { max: 1 })
+      const object = await extractor.getConceptObject(concept)
+      await extractor.getConceptObject('Aiwa')
+      expect(await extractor.getConceptObject(concept)).toBe(object)
+      expect(fetchHtml).toHaveBeenCalledTimes(2)
+    })
+
+    it('uses the concept document for outgoing relations', async () => {
+      const extractor = new Unionpedia()
+      await extractor.getConceptObject(concept)
+      expect((await extractor.getOutgoingRelations(concept)).length).toBeGreaterThan(0)
+      expect(fetchHtml).toHaveBeenCalledTimes(1)
+    })
+
+    it('follows the incoming tab and preserves missing descriptions', async () => {
+      const extractor = new Unionpedia()
+      const relations = await extractor.getIncomingRelations(concept)
+      expect(fetchHtml).toHaveBeenLastCalledWith('https://en.unionpedia.org/i/Ada_Lovelace')
+      expect(relations).toContainEqual({
+        title: 'December 10',
+        href: 'https://en.unionpedia.org/December_10',
+        description: undefined
+      })
+    })
+
+    it('reuses both sets of relations independently', async () => {
+      const extractor = new Unionpedia()
+      const incoming = await extractor.getIncomingRelations('Aiwa')
+      const outgoing = await extractor.getOutgoingRelations('Aiwa')
+      expect(await extractor.getIncomingRelations('Aiwa')).toBe(incoming)
+      expect(await extractor.getOutgoingRelations('Aiwa')).toBe(outgoing)
+      expect(fetchHtml).toHaveBeenCalledTimes(2)
+    })
+
+    it('keeps rejecting unknown concepts without fetching the same page again', async () => {
+      const extractor = new Unionpedia()
+      await expect(extractor.getIncomingRelations('asdasdasdasd')).rejects.toBe('Unknown concept')
+      await expect(extractor.getIncomingRelations('asdasdasdasd')).rejects.toBe('Unknown concept')
+      expect(fetchHtml).toHaveBeenCalledTimes(1)
+    })
+  })
+})

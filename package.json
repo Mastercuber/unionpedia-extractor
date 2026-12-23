@@ -4,13 +4,13 @@
   "description": "Extract incoming and outgoing relations for a concept from unionpedia.org",
   "main": "dist/unionpedia-extractor.cjs.js",
   "module": "dist/unionpedia-extractor.es.js",
-  "types": "dist/extractor.cheerio.d.ts",
+  "types": "dist/extractor.d.ts",
   "files": [
     "dist"
   ],
   "scripts": {
     "build": "vite build -c vite.lib.config.mts",
-    "test": "jest test/extractor.test.ts",
+    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js test/extractor.test.ts",
     "test:jsdom": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js test/extractor.jsdom.test.ts"
   },
   "repository": {
@@ -29,15 +29,18 @@
   },
   "homepage": "https://github.com/mastercuber/unionpedia-extractor#readme",
   "engines": {
-    "node": "^20.18.1 || >=22"
+    "node": "^20.19.0 || >=22.12.0"
   },
   "publishConfig": {
     "registry": "https://repo.avensio.de/repository/npm-hosted/"
   },
   "dependencies": {
-    "cheerio": "^1.2.0",
+    "css-select": "^7.0.0",
+    "domhandler": "^6.0.1",
     "follow-redirects": "^1.16.3",
-    "lru-cache": "^11.6.4"
+    "lru-cache": "^11.6.4",
+    "parse5": "^8.1.1",
+    "parse5-htmlparser2-tree-adapter": "^8.0.2"
   },
   "devDependencies": {
     "@types/follow-redirects": "^1.14.4",

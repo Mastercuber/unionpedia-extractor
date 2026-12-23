@@ -1,7 +1,7 @@
 # Unionpedia Extractor
 unionpedia-extractor is a package for receiving the incoming and outgoing relations of a concept of the [unionpedia](https://unionpedia.org) Concept-Map.
 
-With the use of [cheerio](https://www.npmjs.com/package/cheerio) a local representation of the document is constructed and the **title**, a reference (**href**) and the **desciption** are extracted.
+The extractor uses [parse5](https://www.npmjs.com/package/parse5) and [css-select](https://www.npmjs.com/package/css-select) to read the **title**, **href** and **description** from each page.
 
 
 ## Basic Usage
