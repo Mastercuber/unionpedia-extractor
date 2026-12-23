@@ -1,37 +1,9 @@
 import Unionpedia from '../src/extractor.jsdom'
 import { JSDOM } from 'jsdom'
-jest.setTimeout(10000)
+import { fixturePath } from './fixture'
+import { describe, expect, it, vi } from 'vitest'
 
-jest.mock('jsdom', () => {
-  const originalModule = jest.requireActual('jsdom');
-  originalModule.JSDOM.fromURL = jest.fn((url: string) => {
-    if (url.endsWith('this concept does not exist!!!!') || url.endsWith('asdasdasdasd')) {
-      return JSDOM.fromFile('./test/data/Empty.html')
-    }
-    if (url.endsWith('Computer Science')) {
-      return JSDOM.fromFile('./test/data/Computer Science.html')
-    }
-    if (url.endsWith('Informatik')) {
-      return JSDOM.fromFile('./test/data/Informatik.html')
-    }
-    if (url.endsWith('i/Aiwa')) {
-      return JSDOM.fromFile('./test/data/Incoming-Aiwa.html')
-    } else if (url.endsWith('Aiwa')) {
-      return JSDOM.fromFile('./test/data/Aiwa.html')
-    }
-    if (url.endsWith('i/Ada_Lovelace')) {
-      return JSDOM.fromFile('./test/data/Incoming-Ada Lovelace.html')
-    }
-    if (url.endsWith('Ada Lovelace')) {
-      return JSDOM.fromFile('./test/data/Ada Lovelace.html')
-    }
-  })
-
-  return {
-    __esModule: true,
-    ...originalModule
-  };
-});
+vi.spyOn(JSDOM, 'fromURL').mockImplementation(url => JSDOM.fromFile(fixturePath(url)))
 
 describe('Extractor Tests', function () {
   const union = new Unionpedia('https://en.unionpedia.org')

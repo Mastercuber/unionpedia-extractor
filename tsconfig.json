@@ -2,7 +2,7 @@
   "include": ["src", "test", "vite.lib.config.mts"],
   "compilerOptions": {
     "module": "NodeNext",
-    "types": ["node", "jest"],
+    "types": ["node"],
     "strict": false,
     "isolatedModules": true,
     "esModuleInterop": true,

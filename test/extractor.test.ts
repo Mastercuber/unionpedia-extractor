@@ -1,38 +1,10 @@
 import Unionpedia from '../src/extractor'
 import fs from 'fs'
-jest.setTimeout(10000)
+import { fixturePath } from './fixture'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-jest.mock('../src/extractor', () => {
-  const originalModule = jest.requireActual('../src/extractor');
-  originalModule.default.prototype.fetchHtml =
-    jest.fn((url: string) => {
-      if (url.endsWith('this_concept_does_not_exist!!!!') || url.endsWith('asdasdasdasd')) {
-        return ''
-      }
-      if (url.endsWith('Computer_Science')) {
-        return fs.readFileSync('./test/data/Computer Science.html', 'utf8')
-      }
-      if (url.endsWith('Informatik')) {
-        return fs.readFileSync('./test/data/Informatik.html', 'utf8')
-      }
-      if (url.endsWith('i/Aiwa')) {
-        return fs.readFileSync('./test/data/Incoming-Aiwa.html', 'utf8')
-      } else if (url.endsWith('Aiwa')) {
-        return fs.readFileSync('./test/data/Aiwa.html', 'utf8')
-      }
-      if (url.endsWith('i/Ada_Lovelace')) {
-        return fs.readFileSync('./test/data/Incoming-Ada Lovelace.html', 'utf8')
-      }
-      if (url.endsWith('Ada_Lovelace')) {
-        return fs.readFileSync('./test/data/Ada Lovelace.html', 'utf8')
-      }
-    })
-
-  return {
-    __esModule: true,
-    ...originalModule
-  };
-});
+const fetchHtml = vi.fn(async (url: string) => fs.readFileSync(fixturePath(url), 'utf8'))
+Unionpedia.prototype['fetchHtml'] = fetchHtml
 
 describe('Extractor Tests', function () {
   const union = new Unionpedia('https://en.unionpedia.org')
@@ -101,7 +73,6 @@ describe('Extractor Tests', function () {
 
   describe('Cache Tests', () => {
     const concept = 'Ada Lovelace'
-    const fetchHtml = jest.mocked(Unionpedia.prototype['fetchHtml'])
 
     beforeEach(() => { fetchHtml.mockClear() })
 
