@@ -1,6 +1,6 @@
 {
   "name": "unionpedia-extractor",
-  "version": "3.1.0",
+  "version": "4.0.0",
   "description": "Extract incoming and outgoing relations for a concept from unionpedia.org",
   "main": "dist/unionpedia-extractor.cjs.js",
   "module": "dist/unionpedia-extractor.es.js",
