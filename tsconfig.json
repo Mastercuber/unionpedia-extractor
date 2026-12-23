@@ -1,6 +1,10 @@
 {
+  "include": ["src", "test", "vite.lib.config.mts"],
   "compilerOptions": {
-    "moduleResolution": "Node",
+    "module": "Node16",
+    "types": ["node", "jest"],
+    "strict": false,
+    "isolatedModules": true,
     "esModuleInterop": true,
     "resolveJsonModule": true,
     "target": "ES2022"

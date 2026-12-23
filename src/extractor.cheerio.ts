@@ -1,7 +1,7 @@
 import * as cheerio from 'cheerio'
 import fr from 'follow-redirects'
 const { https } = fr
-import LRU from 'lru-cache'
+import { LRUCache as LRU } from 'lru-cache'
 import { CheerioAPI as CheerIOAPI } from 'cheerio'
 
 export type Concept = {
@@ -25,14 +25,14 @@ export default class Unionpedia {
   // Cache for the fetched html sites
   private readonly CACHE_HTML: LRU<string, CheerioAPI>
   constructor(url?: string,
-              cacheOptions: LRU.Options<string, Concept | Concept[] | CheerioAPI> = {
+              cacheOptions: LRU.Options<string, Concept | Concept[] | CheerioAPI, unknown> = {
                 max: 1000,
                 ttl: 1000 * 60 * 60 * 24
               },
-              objectCacheOptions?: LRU.Options<string, Concept>,
-              outgoingRelationsCacheOptions?: LRU.Options<string, Concept[]>,
-              incomingRelationsCacheOptions?: LRU.Options<string, Concept[]>,
-              htmlCacheOptions?: LRU.Options<string, CheerioAPI>
+              objectCacheOptions?: LRU.Options<string, Concept, unknown>,
+              outgoingRelationsCacheOptions?: LRU.Options<string, Concept[], unknown>,
+              incomingRelationsCacheOptions?: LRU.Options<string, Concept[], unknown>,
+              htmlCacheOptions?: LRU.Options<string, CheerioAPI, unknown>
   ) {
     url = url || this.BASE
     this.BASE = url.endsWith('/') ? url : `${url}/`

@@ -1,5 +1,5 @@
 import { JSDOM } from 'jsdom'
-import LRU from 'lru-cache'
+import { LRUCache as LRU } from 'lru-cache'
 
 export type Concept = {
   title: string
@@ -16,17 +16,17 @@ export default class Unionpedia {
   // Cache for the incoming edges
   private readonly CACHE_INCOMING: LRU<string, Concept[]>
   // Cache for the fetched html sites
-  private readonly CACHE_HTML: LRU<string, JSDOM>
+  private readonly CACHE_HTML: LRU<string, JSDOM & { exists?: boolean }>
 
   constructor(url?: string,
-              cacheOptions: LRU.Options<string, Concept | Concept[] | JSDOM> = {
+              cacheOptions: LRU.Options<string, Concept | Concept[] | JSDOM, unknown> = {
                 max: 1000,
                 ttl: 1000 * 60 * 60 * 24
               },
-              objectCacheOptions?: LRU.Options<string, Concept>,
-              outgoingRelationsCacheOptions?: LRU.Options<string, Concept[]>,
-              incomingRelationsCacheOptions?: LRU.Options<string, Concept[]>,
-              htmlCacheOptions?: LRU.Options<string, JSDOM>
+              objectCacheOptions?: LRU.Options<string, Concept, unknown>,
+              outgoingRelationsCacheOptions?: LRU.Options<string, Concept[], unknown>,
+              incomingRelationsCacheOptions?: LRU.Options<string, Concept[], unknown>,
+              htmlCacheOptions?: LRU.Options<string, JSDOM, unknown>
   ) {
     this.BASE = url.endsWith('/') ? url : `${url}/`
 
@@ -85,7 +85,7 @@ export default class Unionpedia {
       if (this.CACHE_HTML.has(`${concept}/incoming`)) {
          docIncoming = this.CACHE_HTML.get(`${concept}/incoming`)
       } else {
-        docIncoming = JSDOM.fromURL(links[1].href.replace('./', this.BASE))
+        docIncoming = await JSDOM.fromURL(links[1].href.replace('./', this.BASE))
         this.CACHE_HTML.set(`${concept}/incoming`, docIncoming)
       }
       return docIncoming

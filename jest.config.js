@@ -8,8 +8,4 @@ module.exports = {
     "text",
     "html"
   ],
-  transform: {
-    "^.+\\.jsx?$": require.resolve("babel-jest"),
-    "^.+\\.tsx?$": "ts-jest",
-  },
 };
